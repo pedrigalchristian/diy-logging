@@ -1,3 +1,7 @@
+"""Print the first three columns of each row in ``logging.csv``.
+
+Used to check a recorded log without a device connected.
+"""
 import serial
 import time
 import csv

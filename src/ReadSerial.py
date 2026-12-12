@@ -1,3 +1,9 @@
+"""Minimal serial-to-CSV logger.
+
+Sends ``x`` to the Arduino to start, then writes each received line with an
+HH:MM:SS timestamp to ``logging.csv`` until the Arduino sends ``stop``. The
+serial port is hard-coded below.
+"""
 import serial
 from datetime import datetime
 import csv

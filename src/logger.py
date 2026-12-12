@@ -1,3 +1,16 @@
+"""Log CSV rows from a serial device to a file, with optional timestamps.
+
+Reads comma-separated lines from an Arduino (for example the
+``ultrasonic`` firmware) and appends them to a CSV file. Press ``s`` to start
+recording and ``Esc`` to quit.
+
+Example::
+
+    python src/logger.py -c left right -p /dev/cu.usbmodem12301 --time stopwatch
+
+Requires ``pyserial`` and ``pynput``. On macOS, the terminal needs
+Accessibility permission for ``pynput`` to see key presses.
+"""
 import serial
 import csv
 import argparse
@@ -19,6 +32,7 @@ start_stoke = 's'
 end_stroke = 'q'
 
 # Function callables for each time flag option
+# date: wall-clock UTC string; unix: epoch seconds; stopwatch: seconds since 's'.
 def date_time(date, *args): return date.strftime("%Y-%m-%d %H:%M:%S.%f")
 def unix_time(date, *args): return date.timestamp()
 def stopwatch_time(date, start): return unix_time(date) - unix_time(start)
@@ -31,6 +45,7 @@ time_options = {"date": date_time,
 
 # Validate time flag
 def validate_time_option(option):
+    """argparse type check: accept only keys of ``time_options``."""
     if option in time_options:
         return option
     else:
@@ -38,6 +53,7 @@ def validate_time_option(option):
 
 # Parse args
 def parse_args():
+    """Parse command-line options (columns, output file, port, baud, timing)."""
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--columns", "-c", nargs="+", type=str, required=True, help="List of column names")
@@ -53,6 +69,12 @@ def parse_args():
 
 # Read and Write to File
 def main(key: KeyCode) -> None:
+    """Key-press handler: on ``s``, read and log serial rows until the port closes.
+
+    Note:
+        The read loop blocks the keyboard listener, so ``q`` cannot stop a
+        collection once it has started; interrupt with Ctrl+C instead.
+    """
 
     if key == KeyCode.from_char(start_stoke):
         print(f"{key} is pressed. Starting collection now...")
@@ -87,6 +109,7 @@ def main(key: KeyCode) -> None:
         
 
 def demain(key: KeyCode) -> bool:
+    """Key-release handler: returning ``False`` on Esc stops the listener."""
     if key == keyboard.Key.esc:
         "Stopping quitting program..."
         return False

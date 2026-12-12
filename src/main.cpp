@@ -1,3 +1,9 @@
+/**
+ * @file main.cpp
+ * @brief PlatformIO's default starter sketch.
+ *
+ * Not built: platformio.ini only compiles src/main-<env>.cpp files.
+ */
 #include <Arduino.h>
 
 // put function declarations here:
